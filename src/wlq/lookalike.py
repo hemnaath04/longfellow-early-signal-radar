@@ -204,7 +204,7 @@ def run() -> dict:
         "label_rebuild": "Address later had a teardown/rebuild or new-home filing (2025-26)",
         "results": results, "reasons": reason_tbl, "top10_cut": cut, "top10_count": len(top),
         # Map layer: centroids only, rounded to ~10 m, no addresses, no names.
-        "top10_points": [[round(r["p"]["lon"], 4), round(r["p"]["lat"], 4), r["score"]] for r in top],
+        "top10_points": [[round(r["p"]["lon"], 3), round(r["p"]["lat"], 3), r["score"]] for r in top],  # ~100 m: density only, never one home
         "caveats": [
             "Parcel data is Falmouth's FY2022 assessment; values and sales since then are not seen.",
             "Only filings at the Conservation Commission count as outcomes, so projects away from wetlands are invisible and count as misses.",
