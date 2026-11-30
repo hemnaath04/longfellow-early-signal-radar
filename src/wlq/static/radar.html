@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longfellow Radar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@1,8..60,300;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* World: a NOAA chart of Buzzards Bay, worked as an operator tool.
+   Chart black = computed by code from public records. Chart magenta = written or judged by a model. */
+:root{
+  --land:#F2E2B3; --land-2:#E8D49A; --land-ink:#3A3020; --land-ink-2:#5E5236;
+  --water:#FFFFFF; --shoal:#D3E8F3; --shoal-2:#EAF4FA;
+  --ink:#17191C; --ink-2:#454C55; --ink-3:#5F6670; --hair:#C7D2DA;
+  --mag:#A3206F; --mag-2:#C04A8E; --mag-bg:#F8E8F1;
+  --red:#B3261E; --red-bg:#FBEAE8; --green:#2C6A37;
+  --zip-lo:#cfe3ef; --zip-mid:#4f7595; --zip-hi:#17191c;
+  --sans:"Public Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --sound:"Source Serif 4",Georgia,serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --gut:clamp(16px,2.4vw,32px); --grad:var(--ink);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --land:#2A2418; --land-2:#383021; --land-ink:#EADFBF; --land-ink-2:#C9BC98;
+  --water:#0B151F; --shoal:#13283A; --shoal-2:#0F1E2C;
+  --ink:#DCE4EA; --ink-2:#AEBBC6; --ink-3:#93A2AF; --hair:#243749;
+  --mag:#F28DC6; --mag-2:#D873AE; --mag-bg:#3A1631;
+  --red:#FF9A90; --red-bg:#3B1714; --green:#93D3A0; color-scheme:dark; --grad:#6B6249; --zip-lo:#1d3a52; --zip-mid:#6f98b8; --zip-hi:#e6edf2;
+}}
+:root[data-theme="dark"]{
+  --land:#2A2418; --land-2:#383021; --land-ink:#EADFBF; --land-ink-2:#C9BC98;
+  --water:#0B151F; --shoal:#13283A; --shoal-2:#0F1E2C;
+  --ink:#DCE4EA; --ink-2:#AEBBC6; --ink-3:#93A2AF; --hair:#243749;
+  --mag:#F28DC6; --mag-2:#D873AE; --mag-bg:#3A1631;
+  --red:#FF9A90; --red-bg:#3B1714; --green:#93D3A0; color-scheme:dark; --grad:#6B6249; --zip-lo:#1d3a52; --zip-mid:#6f98b8; --zip-hi:#e6edf2;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scrollbar-color:var(--ink-3) var(--shoal-2)}
+body{margin:0;color:var(--ink);background:var(--water);font:400 14px/1.5 var(--sans);font-variant-numeric:tabular-nums;min-height:100vh}
+::selection{background:var(--mag-bg);color:var(--ink)}
+input,select,textarea{caret-color:var(--mag)}
+a{color:var(--ink);text-decoration-color:var(--ink-3);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--ink)}
+:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+.mag{color:var(--mag)} .muted{color:var(--ink-2)} .small{font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Land rail: one compact bar, closed by a graduated neatline like a chart border */
+.rail{background:var(--land);color:var(--land-ink);position:sticky;top:0;z-index:1000}
+.rail::after{content:"";display:block;height:5px;border-top:1.5px solid var(--grad);
+  background:repeating-linear-gradient(90deg,var(--grad) 0 24px,var(--land) 24px 48px);border-bottom:1px solid var(--grad)}
+.rail-in{display:flex;align-items:center;gap:18px;padding:0 var(--gut);min-height:52px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.rose{width:30px;height:30px;flex:none;color:var(--land-ink)}
+.brand b{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.scope{font-size:12.5px;color:var(--land-ink-2);border-left:1px solid var(--land-ink-2);padding-left:10px;white-space:nowrap}
+.tabs{display:flex;gap:2px;align-self:stretch;margin-right:auto}
+.tab{position:relative;padding:0 12px;border:0;background:none;color:var(--land-ink-2);font:600 13.5px var(--sans);cursor:pointer;white-space:nowrap;min-height:44px}
+.tab:hover,.tab[aria-selected="true"]{color:var(--land-ink)}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;background:var(--land-ink)}
+.tab .n{font-weight:500;margin-left:5px;font-size:12px;color:var(--land-ink-2)}
+.inks{display:flex;gap:12px;font-size:12px;color:var(--land-ink)}
+.inks span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.inks i{width:10px;height:10px;background:var(--land-ink)} .inks i.m{background:var(--mag)}
+.toolbtn{height:32px;min-width:32px;display:inline-grid;place-items:center;padding:0 8px;border:1px solid var(--land-ink-2);background:transparent;color:var(--land-ink);font:500 13px var(--sans);cursor:pointer}
+.toolbtn:hover{background:var(--land-2)}
+
+main{padding:18px var(--gut) 48px}
+h2{margin:0;font-size:15px;font-weight:700;letter-spacing:-.005em}
+h3{margin:0;font-size:14px;font-weight:700}
+.lede{margin:4px 0 0;color:var(--ink-2);font-size:13px;max-width:90ch}
+.blk{border-top:1.5px solid var(--ink);padding-top:12px;margin-top:22px}
+.blk-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+
+/* Pipeline strip: the funnel as one plotted course line, model legs in magenta */
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;padding:8px 0 12px;border-bottom:1px dotted var(--ink-3);font-size:13px;color:var(--ink-2)}
+.strip .leg{display:inline-flex;align-items:baseline;gap:6px}
+.strip .leg b{font-size:15px;color:var(--ink);font-weight:700}
+.strip .leg.m,.strip .leg.m b{color:var(--mag)}
+.strip .arr{width:28px;height:10px;margin:0 10px;color:var(--ink-3);flex:none}
+.strip .sep{margin-left:auto;display:inline-flex;gap:14px}
+
+/* Toolbar */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 0}
+.field{height:34px;border:1px solid var(--ink-3);background:var(--water);color:var(--ink);font:400 13.5px var(--sans);padding:0 10px;border-radius:0}
+.field:hover{border-color:var(--ink)}
+input.field{width:240px}
+input.field::placeholder{color:var(--ink-3)}
+select.field{padding-right:28px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);background-position:calc(100% - 15px) 15px,calc(100% - 10px) 15px;background-size:5px 5px;background-repeat:no-repeat}
+.check{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;cursor:pointer;min-height:34px}
+.check input{width:16px;height:16px;accent-color:var(--ink);margin:0}
+.seg{display:inline-flex;border:1px solid var(--ink)}
+.seg button{border:0;background:var(--water);color:var(--ink);font:600 13px var(--sans);padding:0 11px;cursor:pointer;min-height:32px}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button:hover{background:var(--shoal-2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--water)}
+.seg button:disabled{cursor:not-allowed;opacity:.55}
+.count{font-size:13px;color:var(--ink-2);margin-left:auto}
+.btn{min-height:34px;padding:0 12px;border:1px solid var(--ink);font:600 13.5px var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:7px;background:var(--water);color:var(--ink);text-decoration:none}
+.btn:hover{background:var(--shoal-2)}
+.btn.primary{background:var(--ink);color:var(--water)}
+.btn.primary:hover{background:var(--ink-2)}
+.btn:disabled{opacity:.55;cursor:progress}
+
+/* Lead queue + detail */
+.work{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.qhead,.lrow{display:grid;grid-template-columns:48px minmax(0,1fr) 150px 84px;gap:12px;align-items:center}
+.qhead{font-size:11.5px;font-weight:600;color:var(--ink-2);padding:0 8px 6px 0;border-bottom:1.5px solid var(--ink)}
+.qhead span:first-child{text-align:right}
+.queue{max-height:calc(100vh - 252px);min-height:360px;overflow:auto;scrollbar-width:thin}
+.lrow{width:100%;padding:9px 8px 9px 0;border:0;border-bottom:1px dotted var(--ink-3);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.lrow:hover{background:var(--shoal-2)}
+.lrow[aria-current="true"]{background:var(--shoal)}
+.lrow.dim .addr,.lrow.dim .sound{color:var(--ink-3)}
+.sound{font:300 italic 26px/1 var(--sound);text-align:right;color:var(--ink-2)}
+.lrow[aria-current="true"] .sound{color:var(--ink)}
+.addr{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{display:flex;gap:10px;font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden}
+.sub .desc{overflow:hidden;text-overflow:ellipsis}
+.date{font-size:12.5px;color:var(--ink-2)}
+.date.soon{color:var(--red);font-weight:600}
+.pill{justify-self:start;font-size:11.5px;font-weight:600;padding:2px 7px;border:1px solid var(--hair);color:var(--ink-2);white-space:nowrap}
+.pill.watching{border-color:var(--ink-3);background:var(--shoal-2);color:var(--ink)}
+.pill.pursue{border-color:var(--ink);background:var(--ink);color:var(--water)}
+.pill.not_a_fit{text-decoration:line-through;color:var(--ink-3)}
+.none{padding:28px 0;color:var(--ink-2)}
+.none b{display:block;color:var(--ink);margin-bottom:2px}
+
+.sheet{border:1px solid var(--ink);background:var(--water);position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;scrollbar-width:thin}
+.sheet-h{padding:14px 18px 12px;border-bottom:1px solid var(--ink);background:var(--shoal-2);display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:start}
+.sheet-h h2{font-size:19px;line-height:1.25}
+.sheet-h .sound{font-size:38px;grid-row:span 2}
+.sheet-h .where{font-size:13px;color:var(--ink-2)}
+.sheet-h .soon{color:var(--red)}
+.sheet-b{padding:14px 18px 18px;display:grid;gap:14px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.status-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2)}
+.filing{margin:0;font-size:14.5px;max-width:68ch}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;font-size:12px;font-weight:600;border:1px solid var(--ink);color:var(--ink);text-decoration:none}
+.tag.m{border-color:var(--mag);color:var(--mag)}
+.tag.red{border-color:var(--red);color:var(--red)}
+.tag svg.i{width:13px;height:13px}
+.read{border:1px solid var(--mag);background:var(--mag-bg);color:var(--mag);padding:8px 10px;font-size:13.5px;margin:0}
+.warn{display:flex;gap:10px;padding:8px 10px;border:1px solid var(--red);background:var(--red-bg);color:var(--red);font-size:13px}
+.cols{display:grid;grid-template-columns:1fr;gap:16px}
+.cols>*{min-width:0}
+.k{font-size:11.5px;font-weight:600;color:var(--ink-2);margin:0 0 4px;padding-bottom:4px;border-bottom:1.5px solid var(--ink)}
+table.facts{width:100%;border-collapse:collapse;font-size:13px}
+table.facts td{padding:5px 0;border-bottom:1px dotted var(--ink-3);vertical-align:top}
+table.facts td:first-child{color:var(--ink-2);padding-right:8px}
+table.facts td:nth-child(2){font-weight:600;text-align:right;white-space:nowrap}
+table.facts td:last-child{text-align:right;padding-left:8px;width:1%}
+.src{display:inline-block;font-size:10.5px;font-weight:600;padding:0 5px;border:1px solid var(--hair);color:var(--ink-3);white-space:nowrap}
+.pts{list-style:none;margin:0;padding:0;font-size:13px}
+.pts li{display:grid;grid-template-columns:34px 1fr;gap:8px;padding:5px 0;border-bottom:1px dotted var(--ink-3)}
+.pts b{text-align:right}
+.pts b.neg{color:var(--red)}
+.pts li.m{color:var(--mag)}
+.agent-box{border-top:1.5px solid var(--ink);padding-top:12px}
+.hint{font-size:12.5px;color:var(--ink-2);margin:6px 0 0}
+.brief{color:var(--mag);font-size:14px}
+.brief p{margin:0 0 8px;max-width:70ch}
+.brief ul{margin:0 0 8px;padding-left:18px}
+.next{display:flex;gap:10px;padding:8px 10px;border:1px solid var(--mag);background:var(--mag-bg);color:var(--mag);font-weight:600}
+.verify{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:10px;color:var(--green)}
+.verify.bad{color:var(--red)}
+.meta{font-size:12px;color:var(--ink-3);margin-top:6px}
+details summary{cursor:pointer;font-weight:600;font-size:13px;min-height:30px;display:flex;align-items:center}
+.trace{list-style:none;margin:0;padding:0;font-size:12.5px}
+.trace li{display:grid;grid-template-columns:20px 1fr auto;gap:8px;padding:6px 0;border-bottom:1px dotted var(--hair)}
+.trace .c{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);word-break:break-word}
+.trace .t{color:var(--ink-3)}
+.sk{height:120px;background:var(--shoal-2);border:1px dotted var(--ink-3)}
+
+/* Tables */
+.tbl{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th{font-size:11.5px;font-weight:600;color:var(--ink-2);text-align:left;padding:6px 10px;border-bottom:1.5px solid var(--ink);white-space:nowrap}
+table.t td{padding:8px 10px;border-bottom:1px dotted var(--ink-3);vertical-align:top}
+table.t .r{text-align:right}
+table.t tr.m td:first-child{color:var(--mag)}
+table.t tr.win td{background:var(--shoal)}
+.verdict{margin:10px 0 0;font-size:14px;max-width:95ch}
+ul.notes{margin:6px 0 0;padding-left:18px;color:var(--ink-2);font-size:13px;max-width:95ch}
+ul.notes li{margin:3px 0}
+.method{margin-top:8px}
+.method p{font-size:13px;color:var(--ink-2);max-width:95ch;margin:4px 0}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}
+.st.ok{color:var(--green)} .st.todo{color:var(--red)}
+.lbl-row{display:grid;grid-template-columns:1fr auto;gap:12px;padding:8px 0;border-bottom:1px dotted var(--ink-3);align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.grid2>*{min-width:0}
+
+/* Market: map with a side panel of layers and tables */
+.market{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.mapwrap{position:relative;height:calc(100vh - 150px);min-height:520px;border:1.5px solid var(--ink);outline:4px solid var(--water);box-shadow:0 0 0 5.5px var(--ink);margin:6px;background:var(--shoal)}
+#map{position:absolute;inset:0}
+.mctl{position:absolute;left:12px;top:12px;z-index:2;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mcap{position:absolute;left:12px;bottom:34px;z-index:2;max-width:480px;padding:9px 12px;background:var(--land);color:var(--land-ink);border:1px solid var(--ink);font-size:13.5px;line-height:1.45;transition:opacity .25s var(--ease),transform .25s var(--ease)}
+.mcap:empty{opacity:0;transform:translateY(6px);pointer-events:none}
+.mfail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--ink-2)}
+.side{display:grid;gap:18px}
+.layers{border:1px solid var(--ink)}
+.layers .k{margin:0;padding:8px 12px;border-bottom:1px solid var(--ink);background:var(--shoal-2)}
+.layer{display:grid;grid-template-columns:18px 22px 1fr;gap:8px;align-items:start;padding:9px 12px;border-bottom:1px dotted var(--ink-3);cursor:pointer;font-size:13px}
+.layer:last-child{border-bottom:0}
+.layer input{width:16px;height:16px;margin:1px 0 0;accent-color:var(--ink)}
+.layer i{display:block;width:18px;height:12px;margin-top:2px}
+.layer i.beam{width:4px;height:16px;margin:0 auto}
+.layer b{display:block;font-weight:600}
+.layer span{color:var(--ink-2);font-size:12.5px}
+.layer.m b{color:var(--mag)}
+.office{display:flex;align-items:center;gap:7px;pointer-events:none}
+.office i{width:11px;height:11px;background:var(--ink);transform:rotate(45deg);outline:2px solid var(--water)}
+.office span{padding:3px 7px;background:var(--land);color:var(--land-ink);border:1px solid var(--ink);font-size:11.5px;line-height:1.3;white-space:nowrap}
+.office b{display:block;font-size:12px}
+.wlq-pop .maplibregl-popup-content{background:var(--water);color:var(--ink);border:1px solid var(--ink);border-radius:0;padding:8px 10px;font:13px/1.45 var(--sans);box-shadow:0 4px 14px rgb(0 0 0 / .18)}
+.wlq-pop .maplibregl-popup-content span{color:var(--mag);font-weight:600}
+.wlq-pop .maplibregl-popup-tip{display:none}
+.mapwrap .maplibregl-ctrl-group{border-radius:0;box-shadow:none;border:1px solid var(--ink)}
+
+/* Spend */
+.totals{display:flex;flex-wrap:wrap;gap:6px 28px;padding:4px 0 12px;font-size:13px;color:var(--ink-2)}
+.totals b{display:block;font-size:20px;color:var(--ink);font-weight:700;letter-spacing:-.01em}
+.totals .m b{color:var(--mag)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media (max-width:1240px){.scope{display:none}}
+@media (max-width:1060px){.work,.market,.grid2,.cols{grid-template-columns:1fr}.sheet{position:static;max-height:none}.queue{max-height:62vh}.mapwrap{height:560px}}
+@media (max-width:760px){
+  .rail{position:static}.rail-in{gap:8px 12px;padding-top:8px}.inks{order:4;flex-basis:100%;flex-wrap:wrap;padding-bottom:4px}
+  .tabs{order:3;flex-basis:100%;overflow-x:auto;scrollbar-width:none}.tab{min-height:40px;padding:0 10px}
+  .brand{margin-right:auto}
+  main{padding:14px 16px 40px}
+  input.field{width:100%}.count{margin-left:0;flex-basis:100%}
+  .qhead{display:none}.lrow{grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"s a p" "s d d"}
+  .lrow .sound{grid-area:s;font-size:22px}.lrow .cell{grid-area:a}.lrow .date{grid-area:d}.lrow .pill{grid-area:p}
+  .strip .arr{width:16px;margin:0 6px}.strip .sep{margin-left:0;flex-basis:100%}
+  .mapwrap{height:460px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v4M12 18h.01"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+ <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></symbol>
+ <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+</svg>
+
+<header class="rail">
+ <div class="rail-in">
+  <div class="brand">
+   <svg class="rose" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2">
+    <circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="13" stroke-dasharray="1.2 2.2"/>
+    <path d="M20 2v36M2 20h36" stroke-width=".8"/>
+    <path d="M20 4l3.2 12.8L20 20l-3.2-3.2z" fill="currentColor"/><path d="M20 36l-3.2-12.8L20 20l3.2 3.2z"/>
+    <path d="M36 20l-12.8 3.2L20 20l3.2-3.2zM4 20l12.8-3.2L20 20l-3.2 3.2z" stroke-width=".9"/>
+   </svg>
+   <b>Longfellow Radar</b><span class="scope" id="scope"></span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+   <button class="tab" role="tab" id="t-leads" aria-controls="p-leads" aria-selected="true">Leads<span class="n" id="n-leads"></span></button>
+   <button class="tab" role="tab" id="t-map" aria-controls="p-map" aria-selected="false" tabindex="-1">Market map</button>
+   <button class="tab" role="tab" id="t-quality" aria-controls="p-quality" aria-selected="false" tabindex="-1">Quality</button>
+   <button class="tab" role="tab" id="t-spend" aria-controls="p-spend" aria-selected="false" tabindex="-1">Spend</button>
+   <button class="tab" role="tab" id="t-src" aria-controls="p-src" aria-selected="false" tabindex="-1">Sources</button>
+  </nav>
+  <div class="inks" aria-label="How to read the colours"><span><i></i>Public records, computed by code</span><span><i class="m"></i>Written or judged by a model</span></div>
+  <button class="toolbtn" id="theme" type="button" aria-label="Switch color theme"><svg class="i"><use href="#i-moon"/></svg></button>
+ </div>
+</header>
+
+<main>
+<section id="p-leads" role="tabpanel" aria-labelledby="t-leads"><div id="leadsout"><div class="sk"></div></div></section>
+<section id="p-map" role="tabpanel" aria-labelledby="t-map" hidden><div id="mapout"></div></section>
+<section id="p-quality" role="tabpanel" aria-labelledby="t-quality" hidden><div id="qout"></div></section>
+<section id="p-spend" role="tabpanel" aria-labelledby="t-spend" hidden><div id="spendout"></div></section>
+<section id="p-src" role="tabpanel" aria-labelledby="t-src" hidden><div id="srcout"></div></section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ic=(n,cls="i")=>`<svg class="${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const arr=`<svg class="arr" viewBox="0 0 28 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1 5h24M21 1.5l4 3.5-4 3.5"/></svg>`;
+const usd=n=>"$"+Math.round(n).toLocaleString();
+const cents=n=>n>0&&n<0.0001?`$${n.toFixed(5)}`:n<0.01?`$${n.toFixed(4)}`:`$${n.toFixed(2)}`;
+const human=s=>String(s??"").replace(/_/g," ");
+const pct=x=>`${Math.round(x*100)}%`;
+/* data-static="1" is the GitHub Pages copy: JSON snapshots instead of the API, read-only. */
+const STATIC=document.documentElement.dataset.static==="1";
+const get=async u=>{const r=await fetch(STATIC?u.replace(/^\/api\/(\w+).*$/,"api/$1.json"):u); if(!r.ok) throw new Error(`${u}: ${r.status}`); return r.json();};
+const today=new Date().toISOString().slice(0,10);
+const reducedMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+let RADAR, ADDR={}, RUNS=null, MAP3D=null, SEL=null;
+const MODEL="gpt-6-luna";
+
+/* ---------- Theme: day chart / night chart ---------- */
+const root=document.documentElement;
+function applyTheme(t){ if(t) root.dataset.theme=t; else delete root.dataset.theme;
+  const dark=t? t==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  $("#theme").innerHTML=ic(dark?"sun":"moon"); $("#theme").setAttribute("aria-label",dark?"Switch to day chart":"Switch to night chart");}
+try{applyTheme(localStorage.getItem("wlq-theme"))}catch{applyTheme(null)}
+$("#theme").onclick=()=>{const dark=root.dataset.theme? root.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const t=dark?"light":"dark"; applyTheme(t); try{localStorage.setItem("wlq-theme",t)}catch{}};
+
+/* ---------- Tabs ---------- */
+const tabs=$$('[role="tab"]');
+const loaders={"t-map":loadMap,"t-quality":loadQuality,"t-spend":loadSpend,"t-src":loadSources};
+const loaded=new Set();
+function selectTab(t){tabs.forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute("aria-controls")).hidden=!on});
+  if(loaders[t.id]&&!loaded.has(t.id)){loaded.add(t.id);loaders[t.id]().catch(e=>failed(t.id,e))}
+  if(t.id==="t-map"&&MAP3D)setTimeout(()=>MAP3D.resize(),50);}
+tabs.forEach((t,i)=>{t.onclick=()=>selectTab(t);t.onkeydown=e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const n=tabs[(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length];n.focus();selectTab(n);}});
+function failed(id,e){console.error(e);const out={"t-map":"#mapout","t-quality":"#qout","t-spend":"#spendout","t-src":"#srcout","t-leads":"#leadsout"}[id];
+  $(out).innerHTML=`<div class="warn">${ic("alert")}<div>This view could not load its data (${esc(e.message)}). Check that the server is running, then reload.</div></div>`;loaded.delete(id);}
+
+/* ---------- Lead status: the rep's own triage label ---------- */
+const STATUSES=[["new","New"],["watching","Watching"],["pursue","Pursue"],["not_a_fit","Not a fit"]];
+let STATUS={};
+async function loadStatus(){
+  if(STATIC){try{STATUS=JSON.parse(localStorage.getItem("wlq-status")||"{}")}catch{STATUS={}} return;}
+  try{STATUS=await get("/api/lead_status")}catch{STATUS={}}
+}
+async function setStatus(k,s){
+  if(s==="new") delete STATUS[k]; else STATUS[k]=s;
+  if(STATIC){try{localStorage.setItem("wlq-status",JSON.stringify(STATUS))}catch{}}
+  else{try{await fetch("/api/lead_status",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({item_key:k,status:s})})}catch{}}
+}
+const statusOf=k=>STATUS[k]||"new";
+const statusLabel=s=>(STATUSES.find(x=>x[0]===s)||STATUSES[0])[1];
+
+/* ---------- Leads ---------- */
+const F={q:"",fit:"strong",village:"",status:"",upcoming:false,sort:"score"};
+async function loadLeads(){
+  [RADAR]=await Promise.all([get("/api/radar"),loadStatus()]);
+  const f=RADAR.funnel;
+  ADDR={}; RADAR.candidates.forEach(c=>{const a=c.address.toLowerCase(); ADDR[a]=(ADDR[a]||0)+1;});
+  const upcoming=RADAR.candidates.filter(c=>c.last_seen>today).length;
+  const villages=[...new Set(RADAR.candidates.map(c=>c.village))].sort();
+  $("#scope").textContent=`Data through ${RADAR.date_range[1]}`;
+  $("#leadsout").innerHTML=`
+   <div class="strip" aria-label="How the lead list was built">
+    <span class="leg"><b>${f.distinct_filings}</b>filings</span>${arr}
+    <span class="leg"><b>${f.dropped_by_code}</b>dropped by code</span>${arr}
+    <span class="leg m"><b>${f.read_by_model}</b>read by ${esc(RADAR.model)}, ${cents(RADAR.model_cost_usd)} total</span>${arr}
+    <span class="leg m"><b>${f.candidates}</b>leads, ${f.strong} strong</span>
+    <span class="sep"><span class="leg"><b>${upcoming}</b>hearings ahead</span></span>
+   </div>
+   <div class="toolbar" role="search">
+    <label class="sr" for="q">Search leads</label><input class="field" id="q" type="search" placeholder="Search address or project" autocomplete="off">
+    <div class="seg" role="group" aria-label="Model fit"><button data-fit="strong" aria-pressed="true">Strong</button><button data-fit="possible" aria-pressed="false">Possible</button><button data-fit="all" aria-pressed="false">All</button></div>
+    <label class="sr" for="fv">Village</label><select class="field" id="fv"><option value="">All villages</option>${villages.map(v=>`<option>${esc(v)}</option>`).join("")}</select>
+    <label class="sr" for="fs">Status</label><select class="field" id="fs"><option value="">Any status</option>${STATUSES.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select>
+    <label class="check"><input type="checkbox" id="fu">Hearing ahead</label>
+    <label class="sr" for="so">Sort</label><select class="field" id="so"><option value="score">Sort: score</option><option value="date">Sort: latest hearing</option></select>
+    <span class="count" id="count" aria-live="polite"></span>
+    <button class="btn" id="csv" type="button">${ic("down")}Export CSV</button>
+   </div>
+   <div class="work">
+    <section aria-label="Lead queue">
+     <div class="qhead" aria-hidden="true"><span>Score</span><span>Property and project</span><span>Hearing</span><span>Status</span></div>
+     <div class="queue" id="queue" tabindex="-1"></div>
+    </section>
+    <div id="detail"></div>
+   </div>`;
+  $("#q").oninput=e=>{F.q=e.target.value.trim().toLowerCase();renderQueue()};
+  $$("[data-fit]").forEach(b=>b.onclick=()=>{$$("[data-fit]").forEach(x=>x.setAttribute("aria-pressed",x===b));F.fit=b.dataset.fit;renderQueue()});
+  $("#fv").onchange=e=>{F.village=e.target.value;renderQueue()};
+  $("#fs").onchange=e=>{F.status=e.target.value;renderQueue()};
+  $("#fu").onchange=e=>{F.upcoming=e.target.checked;renderQueue()};
+  $("#so").onchange=e=>{F.sort=e.target.value;renderQueue()};
+  $("#csv").onclick=exportCsv;
+  $("#queue").onkeydown=e=>{if(e.key!=="ArrowDown"&&e.key!=="ArrowUp")return;e.preventDefault();
+    const rows=$$("#queue .lrow"), i=rows.findIndex(r=>r.dataset.k===SEL), n=rows[Math.max(0,Math.min(rows.length-1,i+(e.key==="ArrowDown"?1:-1)))];
+    if(n){n.focus();pick(n.dataset.k,false)}};
+  renderQueue();
+  const first=$("#queue .lrow"); if(first) pick(first.dataset.k,false);
+}
+function visible(){
+  let rows=RADAR.candidates.filter(c=>(F.fit==="all"||c.read.fit===F.fit)
+    &&(!F.village||c.village===F.village)&&(!F.status||statusOf(c.item_key)===F.status)&&(!F.upcoming||c.last_seen>today)
+    &&(!F.q||`${c.address} ${c.village} ${c.description} ${c.read.scope}`.toLowerCase().includes(F.q)));
+  if(F.sort==="date") rows=[...rows].sort((a,b)=>b.last_seen.localeCompare(a.last_seen));
+  return rows;
+}
+function renderQueue(){
+  const rows=visible();
+  $("#count").textContent=`${rows.length} of ${RADAR.candidates.length} leads`;
+  $("#n-leads").textContent=RADAR.candidates.filter(c=>c.read.fit==="strong").length;
+  if(!rows.length){$("#queue").innerHTML=`<div class="none"><b>No leads match these filters</b>Clear the search or switch the fit to All.</div>`;return}
+  $("#queue").innerHTML=rows.map(c=>{const soon=c.last_seen>today, s=statusOf(c.item_key), n=ADDR[c.address.toLowerCase()];
+    return `<button class="lrow${s==="not_a_fit"?" dim":""}" data-k="${c.item_key}"${c.item_key===SEL?' aria-current="true"':""}>
+     <span class="sound" aria-label="Score ${c.rank_score}">${c.rank_score}</span>
+     <span class="cell"><span class="addr">${esc(c.address)}, ${esc(c.village)}</span>
+      <span class="sub"><span class="mag">${esc(human(c.read.scope))}</span><span class="desc" title="${esc(c.description)}">${esc(c.description)}</span></span></span>
+     <span class="date${soon?" soon":""}">${soon?"Next ":""}${esc(c.last_seen)}${c.hearings>1?` · ${c.hearings}×`:""}${n>1?` · ${n} filings`:""}</span>
+     <span class="pill ${s}">${statusLabel(s)}</span></button>`}).join("");
+  $$("#queue .lrow").forEach(r=>r.onclick=()=>pick(r.dataset.k,true));
+}
+const FACTS=["use","year_built","living_area_sqft","lot_acres","land_share","total_value","last_sale_date","assessment_fy","flood_zone","in_sfha"];
+function fv(k,v){ if(k==="land_share")return pct(v); if(k==="year_built"||k==="assessment_fy")return String(v); if(/value|price/.test(k))return usd(v); if(typeof v==="boolean")return v?"yes":"no"; return typeof v==="number"?v.toLocaleString():v;}
+function pick(k,scroll){
+  SEL=k; $$("#queue .lrow").forEach(x=>x.toggleAttribute("aria-current",x.dataset.k===k)); $$("#queue .lrow[aria-current]").forEach(x=>x.setAttribute("aria-current","true"));
+  const c=RADAR.candidates.find(x=>x.item_key===k), soon=c.last_seen>today, s=statusOf(k);
+  const facts=FACTS.filter(f=>c.facts[f]).map(f=>`<tr><td>${esc(c.facts[f].label)}</td><td>${esc(fv(f,c.facts[f].value))}</td><td><span class="src">${esc(c.facts[f].source.replace("_"," "))}</span></td></tr>`).join("");
+  const pts=c.rank_points.filter(p=>p.points).map(p=>{const m=/^Model read/.test(p.why);return `<li class="${m?"m":""}"><b class="${p.points<0?"neg":""}">${p.points>0?"+":""}${p.points}</b><span>${esc(p.why)}</span></li>`}).join("");
+  $("#detail").innerHTML=`<article class="sheet" aria-label="Lead detail">
+   <div class="sheet-h"><h2>${esc(c.address)}</h2><span class="sound" aria-label="Score ${c.rank_score}">${c.rank_score}</span>
+    <span class="where">${esc(c.village)} · ${soon?`next hearing <b class="soon">${esc(c.last_seen)}</b>`:`last heard ${esc(c.last_seen)}`} · ${c.hearings} hearing${c.hearings>1?"s":""}</span></div>
+   <div class="sheet-b">
+    <div class="status-row"><span>Status</span><div class="seg" role="group" aria-label="Lead status">${STATUSES.map(([v,l])=>`<button data-s="${v}" aria-pressed="${s===v}">${l}</button>`).join("")}</div>${STATIC?`<span>saved in this browser</span>`:""}</div>
+    <p class="filing">${esc(c.description)}</p>
+    <div class="tags"><span class="tag m">${esc(c.read.fit)} fit</span><span class="tag m">${esc(human(c.read.scope))}</span>${soon?`<span class="tag red">hearing ${esc(c.last_seen)}</span>`:""}${c.dep_number?`<span class="tag">DEP ${esc(c.dep_number)}</span>`:""}<a class="tag" href="${esc(c.source_url)}" target="_blank" rel="noopener">Agenda PDF ${ic("ext")}</a></div>
+    <p class="read"><b>Model read</b> · ${cents(c.read.cost_usd)} · “${esc(c.read.reason)}”</p>
+    ${c.notes.length?`<div class="warn">${ic("alert")}<div>${c.notes.map(esc).join(" ")}</div></div>`:""}
+    <div class="agent-box"><div class="actions"><button class="btn primary" id="dive">${ic("arrow")}<span>Run research agent</span></button>${STATIC?"":`<button class="btn" id="redive">Re-run live</button>`}</div>
+     <p class="hint">Pulls the parcel, flood zone, filing history and Longfellow's comparable projects, writes a brief, then code checks every number in it.</p>
+     <div id="diveout"></div></div>
+    <div class="cols"><div><p class="k">Property record</p><table class="facts"><tbody>${facts||`<tr><td>No parcel match for this address</td><td></td><td></td></tr>`}</tbody></table></div>
+     <div><p class="k">Why it scores ${c.rank_score}</p><ul class="pts" aria-label="How the score adds up">${pts}</ul></div></div>
+   </div></article>`;
+  $$("#detail [data-s]").forEach(b=>b.onclick=async()=>{$$("#detail [data-s]").forEach(x=>x.setAttribute("aria-pressed",x===b));await setStatus(k,b.dataset.s);renderQueue()});
+  $("#dive").onclick=()=>dive(k,false); if(!STATIC) $("#redive").onclick=()=>dive(k,true);
+  if(scroll&&!matchMedia("(min-width: 1061px)").matches) $("#detail").scrollIntoView({block:"start",behavior:reducedMotion()?"auto":"smooth"});
+}
+async function dive(k,refresh){
+  const btn=$("#dive"); btn.disabled=true; $("#diveout").innerHTML=`<div class="sk" style="height:120px;margin-top:12px" role="status" aria-label="Running the research agent"></div>`;
+  let r;
+  if(STATIC){ try{ RUNS=RUNS||await get("/api/agent_runs"); r=RUNS[k]||{error:"No saved run for this lead in the online copy. The local server runs the agent on demand."}; }catch(e){ r={error:"Could not load the saved agent runs."}; } }
+  else try{ r=await (await fetch("/api/deep_dive",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({item_key:k,model:MODEL,refresh})})).json(); }
+  catch(e){ r={error:"The server did not answer. Check that it is running, then try again."}; }
+  btn.disabled=false;
+  if(r.error||r.detail){$("#diveout").innerHTML=`<div class="warn" style="margin-top:12px">${ic("alert")}<div>${esc(r.error||r.detail)}</div></div>`;return}
+  const b=r.brief,u=r.usage;
+  const tr=r.trace.map(t=>t.type==="tool"?`<li><span>${ic("file")}</span><div><b>${esc(t.name)}</b> <span class="c">${esc(JSON.stringify(t.args))}</span><div class="c">${esc(JSON.stringify(t.result).slice(0,180))}…</div></div><span class="t">${t.ms} ms</span></li>`
+    :`<li><span class="mag">${ic("pen")}</span><div><b class="mag">model turn</b> <span class="c">${t.tool_requests.length?"asked for: "+esc(t.tool_requests.join(", ")):"wrote the brief"}</span></div><span class="t">${t.ms} ms</span></li>`).join("");
+  $("#diveout").innerHTML=`<div class="brief" style="margin-top:12px"><p><b>${esc(b.project_read)}</b></p><p>${esc(b.why_it_fits)}</p>
+   <p class="small"><b>Closest Longfellow project:</b> ${esc(b.comparable_project)}</p>
+   <p class="small"><b>Why it might not be a lead:</b></p><ul class="small">${b.risks.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+   <div class="next">${ic("arrow")}<span>${esc(b.rep_next_step)}</span></div></div>
+   <div class="verify ${r.unsupported_numbers.length?"bad":""}">${ic(r.unsupported_numbers.length?"alert":"check")}${r.unsupported_numbers.length?`Numbers not found in the tool results: ${esc(r.unsupported_numbers.join(", "))}`:"Every number in the brief appears in a tool result"}</div>
+   <p class="meta">${esc(u.model)} · ${u.turns} turns · ${u.tool_calls} tool calls · ${(u.input_tokens+u.cache_read_tokens).toLocaleString()} in / ${u.output_tokens.toLocaleString()} out · ${cents(u.cost_usd)} · ${(u.latency_ms/1000).toFixed(1)} s${r.cached_at?` · saved run ${esc(r.cached_at)} UTC`:""}</p>
+   <details><summary>Agent trace</summary><ul class="trace">${tr}</ul></details>`;
+}
+function exportCsv(){
+  const rows=visible(), q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const head=["score","address","village","fit","scope","model_reason","last_hearing","hearings","status","agenda_url"];
+  const body=rows.map(c=>[c.rank_score,c.address,c.village,c.read.fit,c.read.scope,c.read.reason,c.last_seen,c.hearings,statusOf(c.item_key),c.source_url].map(q).join(","));
+  const blob=new Blob([[head.join(","),...body].join("\n")],{type:"text/csv"}), a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=`longfellow-leads-${today}.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function openCandidate(k){
+  if(MAP3D&&MAP3D.map.getLayer("wlq-three")&&MAP3D.map.getLayoutProperty("wlq-three","visibility")==="none") return;
+  selectTab($("#t-leads"));
+  const c=RADAR.candidates.find(x=>x.item_key===k); if(!c)return;
+  Object.assign(F,{q:"",village:"",status:"",upcoming:false,fit:"all"}); $("#q").value="";$("#fv").value="";$("#fs").value="";$("#fu").checked=false;
+  $$("[data-fit]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.fit==="all")); renderQueue(); pick(k,true);
+  const row=$(`#queue .lrow[data-k="${CSS.escape(k)}"]`); if(row) row.scrollIntoView({block:"center",behavior:reducedMotion()?"auto":"smooth"});
+}
+
+/* ---------- Market map ---------- */
+const LAYERS=[
+  {id:"falmouth",ids:["wlq-three"],m:true,sw:`<i class="beam" style="background:var(--mag)"></i>`,name:"Falmouth leads",sub:"Beam height = lead score. Strong fits pulse. Click one to open it."},
+  {id:"look",ids:["wlq-look-heat"],sw:`<i style="background:radial-gradient(circle,var(--zip-mid),var(--zip-lo) 55%,transparent 72%)"></i>`,name:"Rebuild lookalikes",sub:"Density of the top 10% of Falmouth parcels by Longfellow profile score. No addresses."},
+  {id:"boston",ids:["wlq-zip-fill","wlq-zip-line","wlq-zip-label"],sw:`<i style="background:linear-gradient(90deg,var(--zip-lo),var(--zip-mid),var(--zip-hi))"></i>`,name:"Boston $250K+ permits",sub:"ZIP boundaries raised 15 m per permit, last 12 months."},
+];
+async function loadMap(){
+  const m=await get("/api/market"); if(!RADAR) RADAR=await get("/api/radar");
+  try{ const L=await get("/api/lookalike"); m.lookalike=L.top10_points||[]; }catch(e){ m.lookalike=[]; }
+  const bz=m.boston.by_zip, fp=m.falmouth.points, vill=Object.entries(m.falmouth.by_village).sort((a,b)=>b[1].big-a[1].big);
+  const bn=bz.reduce((a,z)=>a+z.n,0), btot=bz.reduce((a,z)=>a+z.total,0), unplaced=RADAR.candidates.length-fp.length;
+  $("#mapout").innerHTML=`<div class="market">
+   <div class="mapwrap"><div id="map" role="application" aria-label="3D chart of Falmouth leads, rebuild lookalike density and Boston permit counts. The side panel holds the same numbers."></div>
+    <div class="mctl"><div class="seg" role="group" aria-label="Map view"><button aria-pressed="true" data-z="falmouth">Falmouth</button><button aria-pressed="false" data-z="boston">Boston</button><button aria-pressed="false" data-z="both">Both</button></div>
+     <button class="btn primary" id="tour" type="button">${ic("arrow")}<span>Play tour</span></button></div>
+    <div class="mcap" id="mcap" aria-live="polite"></div></div>
+   <aside class="side">
+    <div class="layers"><p class="k">Layers</p>${LAYERS.map(l=>`<label class="layer${l.m?" m":""}"><input type="checkbox" data-layer="${l.id}" checked>${l.sw}<span><b>${l.name}</b><span>${l.sub}</span></span></label>`).join("")}</div>
+    <div class="totals"><span class="m"><b>${fp.length}</b>Falmouth leads placed</span><span><b>${bn.toLocaleString()}</b>Boston $250K+ permits</span><span><b>$${Math.round(btot/1e6)}M</b>declared on them</span></div>
+    ${unplaced>0?`<p class="small muted" style="margin:-10px 0 0">${unplaced} leads are not on the map: the geocoder matched a different street or none.</p>`:""}
+    <div><p class="k">Falmouth by village</p><table class="t"><thead><tr><th>Village</th><th class="r">Filings</th><th class="r">Strong fits</th></tr></thead><tbody>${vill.map(([v,c])=>`<tr><td>${esc(v)}</td><td class="r">${c.all}</td><td class="r mag">${c.big}</td></tr>`).join("")}</tbody></table></div>
+    <div><p class="k">Boston top ZIP codes</p><table class="t"><thead><tr><th>ZIP</th><th>Area</th><th class="r">Permits</th><th class="r">Declared</th></tr></thead><tbody>${bz.slice(0,10).map(z=>`<tr><td>${esc(z.zip)}</td><td>${esc(z.neighborhood)}</td><td class="r">${z.n}</td><td class="r">$${(z.total/1e6).toFixed(1)}M</td></tr>`).join("")}</tbody></table></div>
+    <p class="small muted">Counts only, no people. ${matchMedia("(pointer: coarse)").matches?"Two fingers move, zoom and tilt.":"Ctrl or ⌘ + scroll zooms, right-drag tilts."} Basemap: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors.</p>
+   </aside></div>`;
+  try{
+    const mod=await import(STATIC?"./map3d.js":"/static/map3d.js");
+    MAP3D=mod.init($("#map"),m,{onPick:openCandidate,caption:t=>{$("#mcap").textContent=t}});
+  }catch(err){
+    console.error(err);
+    $("#map").innerHTML=`<div class="mfail">The 3D chart could not start in this browser (${esc(err.message)}). The side panel holds the same numbers.</div>`; return;
+  }
+  const tb=$("#tour"), setTour=on=>{tb.querySelector("span").textContent=on?"Stop tour":"Play tour"};
+  tb.onclick=async()=>{setTour(!MAP3D.isTouring()); await MAP3D.tour(); setTour(MAP3D.isTouring());};
+  $$("#mapout [data-z]").forEach(b=>b.onclick=()=>{$$("#mapout [data-z]").forEach(x=>x.setAttribute("aria-pressed",x===b));setTour(false);MAP3D.view(b.dataset.z)});
+  $$("#mapout [data-layer]").forEach(cb=>cb.onchange=()=>{const l=LAYERS.find(x=>x.id===cb.dataset.layer), map=MAP3D.map;
+    l.ids.forEach(id=>{if(map.getLayer(id)) map.setLayoutProperty(id,"visibility",cb.checked?"visible":"none")}); map.triggerRepaint();});
+}
+
+/* ---------- Quality ---------- */
+async function loadQuality(){
+  const [e,L,s,he,runs]=await Promise.all([get("/api/permit_eval"),get("/api/lookalike").catch(()=>({})),get("/api/labels"),get("/api/human_eval"),get("/api/agent_runs").catch(()=>({}))]);
+  RUNS=RUNS||runs;
+  const rv=Object.values(runs), flagged=rv.filter(r=>(r.unsupported_numbers||[]).length).length;
+  const done=s.filter(x=>x.label).length;
+  const arm=n=>e.arms.find(a=>a.arm===n||a.model===n);
+  const luna=arm("gpt-6-luna"), sol=e.arms.find(a=>/sol/.test(a.arm)), clf=e.arms.find(a=>a.kind==="classifier"), rules=e.arms.filter(a=>!a.model), q=rules.reduce((a,b)=>a.f1>b.f1?a:b);
+  const LB=L.results&&L.results.big, prof=LB&&LB.arms[0], top10=prof&&prof.at.find(x=>x.top_pct===10);
+  const best=Math.max(...e.arms.map(a=>a.f1));
+  const sc=[
+   ["Permit text classifier","Boston, 400 permits, labels = city-declared cost",`F1 ${luna.f1.toFixed(2)} for ${cents(luna.cost_per_1k)} per 1,000 (free rules ${q.f1.toFixed(2)})`,true,"#q-permit"],
+   ["Rebuild lookalikes","Falmouth parcels vs later ConCom filings",top10?`Top 10% holds ${top10.hits} of ${LB.positives} later big projects (${top10.lift.toFixed(1)}×)`:"Not run",!!top10,"#q-look"],
+   ["Triage vs a person","50 Falmouth filings, labeled by Hemnaath",`${done} of ${s.length} labeled`,done===s.length,"#q-human"],
+   ["Agent number check","Every saved research brief",rv.length?`${rv.length-flagged} of ${rv.length} briefs fully supported`:"No saved runs",rv.length&&!flagged,"#q-agent"],
+  ];
+  let h=`<div class="blk-head"><div><h2>Quality checks</h2><p class="lede">Each model step is scored on answers nobody on this team wrote, next to a free baseline and its cost.</p></div></div>
+   <div class="tbl"><table class="t"><thead><tr><th>Check</th><th>Tested on</th><th>Result</th><th>Status</th></tr></thead><tbody>
+   ${sc.map(([n,t,r,ok,a])=>`<tr><td><a href="${a}"><b>${n}</b></a></td><td class="muted">${t}</td><td>${r}</td><td><span class="st ${ok?"ok":"todo"}">${ic(ok?"check":"alert")}${ok?"Measured":"Needs labels"}</span></td></tr>`).join("")}</tbody></table></div>`;
+  h+=`<section class="blk" id="q-permit"><div class="blk-head"><h2>Permit text classifier</h2><span class="small muted">${e.n} Boston permits · ${esc(e.sample.split(";")[0])} · cost hidden from every approach</span></div>
+   <div class="tbl"><table class="t"><thead><tr><th>Approach</th><th class="r">Precision</th><th class="r">Recall</th><th class="r">F1</th><th class="r">False alarms, $100–249K</th><th class="r">Runs</th><th class="r">Per 1,000</th><th class="r">Latency</th></tr></thead><tbody>
+   ${e.arms.map(a=>`<tr class="${a.model?"m ":""}${a.f1===best?"win":""}"><td><b>${esc(a.arm)}</b></td><td class="r">${pct(a.precision)}</td><td class="r">${pct(a.recall)}</td><td class="r">${a.f1.toFixed(2)}</td><td class="r">${esc(a.hard_negative_false_alarms)}</td><td class="r">${a.runs}${a.runs>1?` · ${Math.min(...a.f1_runs).toFixed(2)}–${Math.max(...a.f1_runs).toFixed(2)}`:""}</td><td class="r">${a.cost_per_1k?cents(a.cost_per_1k):"$0"}</td><td class="r">${a.median_ms?a.median_ms+" ms":"—"}</td></tr>`).join("")}
+   </tbody></table></div>
+   <p class="verdict">Use <span class="mag">${esc(luna.arm)}</span> for bulk screening: +${(luna.f1-q.f1).toFixed(2)} F1 over the best free query for ${cents(luna.cost_per_1k)} per 1,000.${sol?` <span class="mag">${esc(sol.arm)}</span> adds ${(sol.f1-luna.f1).toFixed(2)} at ${Math.round(sol.cost_per_1k/luna.cost_per_1k)}× the cost.`:""}${clf&&clf.compare?` <span class="mag">${esc(clf.arm.split(" (")[0])}</span> ties it (gap ${clf.compare.f1_gap>=0?"+":""}${clf.compare.f1_gap.toFixed(2)}, 95% interval ${clf.compare.ci95[0].toFixed(2)} to ${clf.compare.ci95[1].toFixed(2)}) at ${(luna.cost_per_1k/clf.cost_per_1k).toFixed(1)}× lower cost, with more false alarms.`:""}</p>
+   <details class="method"><summary>Method, caveats and misses</summary>
+    <p>Labels: ${esc(e.label_source)} Population: ${e.population.population.toLocaleString()} residential building permits, ${pct(e.population.prevalence)} of them $250K+. Model rows are magenta; the best F1 is shaded.</p>
+    <p>Every approach misses about a third of big jobs. Most misses are expensive versions of ordinary-sounding work (a $315K bathroom gut, a $987K roof on a housing project): scope words don't carry price, so the next input is the building itself from parcel data.</p>
+    <ul class="notes">${e.caveats.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>
+    ${Object.entries(e.misses).map(([a,m])=>`<details><summary>${esc(a)} · ${m.count} wrong</summary><div class="tbl"><table class="t"><thead><tr><th>Scope text</th><th class="r">Declared</th><th>Said</th></tr></thead><tbody>${m.examples.map(x=>`<tr><td class="small">${esc(x.scope_text)}${x.reason?`<div class="mag">“${esc(x.reason)}”</div>`:""}</td><td class="r">${usd(x.declared_valuation)}</td><td>${x.pred?"$250K+":"under"}</td></tr>`).join("")}</tbody></table></div></details>`).join("")}
+   </details></section>`;
+  if(L.results){
+    const B=L.results.big, R=L.results.rebuild, val=B.arms[1], tv=val.at.find(x=>x.top_pct===10), r10=R.arms[0].at.find(x=>x.top_pct===10);
+    const tbl=(t,arms)=>`<div class="tbl"><table class="t"><thead><tr><th>Ranking (${esc(t)})</th><th class="r">AUC</th><th class="r">Top 5%</th><th class="r">Top 10%</th><th class="r">Top 20%</th></tr></thead><tbody>${arms.map(a=>`<tr><td><b>${esc(a.arm)}</b></td><td class="r">${a.auc.toFixed(2)}</td>${a.at.map(x=>`<td class="r">${x.hits} of ${x.of} · ${x.lift.toFixed(1)}×</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    h+=`<section class="blk" id="q-look"><div class="blk-head"><h2>Rebuild lookalikes</h2><span class="small muted">${L.parcels_residential.toLocaleString()} Falmouth residential parcels · FY${L.parcel_fy.join("/")} assessor data · computed by code</span></div>
+     ${tbl(`any big project, ${B.positives} parcels`,B.arms)}${tbl(`teardown or new home, ${R.positives} parcels`,R.arms)}
+     <p class="verdict">The top 10% of parcels by Longfellow profile score held ${top10.hits} of ${B.positives} later big-project filings (${top10.lift.toFixed(1)}× random); sorting by assessed value finds ${tv.hits}. For teardowns and new homes: ${r10.hits} of ${R.positives} (${r10.lift.toFixed(1)}×).</p>
+     <details class="method"><summary>Method, reasons and caveats</summary>
+      <p>Points were written from Longfellow's own projects before the test ran, then checked against which parcels later filed a big project at the Conservation Commission in 2025–26. The map shows the top 10% as density, never as addresses.</p>
+      <div class="tbl"><table class="t"><thead><tr><th>Reason</th><th class="r">Parcels</th><th class="r">Later big filing</th><th class="r">Lift</th></tr></thead><tbody>${L.reasons.map(x=>`<tr><td>${esc(x.reason)}</td><td class="r">${x.parcels.toLocaleString()}</td><td class="r">${x.with_big_filing}</td><td class="r">${x.lift.toFixed(1)}×</td></tr>`).join("")}</tbody></table></div>
+      <ul class="notes">${L.caveats.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></details></section>`;
+  }
+  h+=`<section class="blk" id="q-human"><div class="blk-head"><h2>Triage vs a person</h2><span class="small muted">${s.length} Falmouth filings, fixed-seed sample across all three code buckets · ${done} of ${s.length} labeled${STATIC?" · labeling runs on the local server":""}</span></div>
+   ${he.arms?`<div class="tbl"><table class="t"><thead><tr><th>Approach</th><th class="r">Agrees with the person</th><th class="r">Missed big projects</th><th class="r">False alarms</th></tr></thead><tbody>${he.arms.map(a=>`<tr><td><b>${esc(a.arm)}</b></td><td class="r">${a.agree}</td><td class="r">${a.fn}</td><td class="r">${a.fp}</td></tr>`).join("")}</tbody></table></div>`:`<p class="small muted">Scores appear here once all ${s.length} filings are labeled.</p>`}
+   <details ${done<s.length&&!STATIC?"open":""}><summary>Label filings</summary>${s.map(x=>`<div class="lbl-row"><div class="small">${esc(x.description)} <span class="muted">· ${esc(x.village)}</span></div><div class="seg" data-k="${x.item_key}">${["big_project","small_project","not_building"].map(l=>`<button aria-pressed="${x.label===l}" data-l="${l}"${STATIC?" disabled":""}>${human(l)}</button>`).join("")}</div></div>`).join("")}</details></section>
+  <section class="blk" id="q-agent"><div class="blk-head"><h2>Agent number check</h2><span class="small muted">runs on every brief, not just in testing</span></div>
+   <p class="verdict">${rv.length?`${rv.length} saved briefs; ${flagged} had a number the tools never returned.`:"No saved runs yet."} Code pulls every number out of a brief and looks for it in that run's tool results.</p></section>`;
+  $("#qout").innerHTML=h;
+  $$("#q-human .seg button").forEach(b=>b.onclick=async()=>{const k=b.parentElement.dataset.k;
+    await fetch("/api/labels",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({item_key:k,label:b.dataset.l})});
+    b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));});
+}
+
+/* ---------- Spend ---------- */
+async function loadSpend(){
+  const c=await get("/api/costs");
+  const total=c.by_purpose.reduce((a,r)=>a+r.usd,0), calls=c.by_purpose.reduce((a,r)=>a+r.calls,0);
+  const prod=c.by_purpose.filter(r=>/filing read|agent/.test(r.purpose)).reduce((a,r)=>a+r.usd,0);
+  $("#spendout").innerHTML=`<div class="blk-head"><div><h2>Model spend</h2><p class="lede">Every call is logged with tokens, latency and cost at list price.</p></div></div>
+   <div class="totals"><span class="m"><b>${cents(total)}</b>all model spend</span><span><b>${calls.toLocaleString()}</b>calls</span><span class="m"><b>${cents(prod)}</b>running the radar (filing reads + agent)</span><span class="m"><b>${cents(total-prod)}</b>evals and the earlier prototype</span></div>
+   <div class="tbl"><table class="t"><thead><tr><th>Step</th><th>Model</th><th class="r">Calls</th><th class="r">Total</th><th class="r">Per call</th><th class="r">Per 1,000</th><th class="r">Avg latency</th></tr></thead><tbody>
+   ${c.by_purpose.map(r=>`<tr><td>${esc(({"agent deep-dive":"Research agent","filing read":"Filing read (radar)","brief":"Inbound brief (earlier prototype)","permit eval":"Permit eval"})[r.purpose]||r.purpose)}</td><td class="mag">${esc(r.model)}</td><td class="r">${r.calls.toLocaleString()}</td><td class="r">${cents(r.usd)}</td><td class="r">${cents(r.per_call)}</td><td class="r">${cents(r.per_call*1000)}</td><td class="r">${(r.avg_ms/1000).toFixed(1)} s</td></tr>`).join("")}</tbody></table></div>
+   <details class="method"><summary>Pricing notes</summary><ul class="notes">${c.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></details>`;
+}
+
+/* ---------- Sources ---------- */
+async function loadSources(){
+  const [s,p]=await Promise.all([get("/api/sources"),get("/api/profile")]);
+  $("#srcout").innerHTML=`<div class="blk-head"><div><h2>Source registry</h2><p class="lede">Ingest refuses any source missing one of these fields.</p></div></div>
+   <div class="tbl"><table class="t"><thead><tr><th>Source</th><th>License / terms</th><th>Automated access</th><th>Personal data</th><th>Vintage</th></tr></thead><tbody>
+   ${Object.values(s).map(x=>`<tr><td><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a><div class="small muted">${esc(x.publisher||"")}</div></td><td class="small"><a href="${esc(x.license_url)}" target="_blank" rel="noopener">${esc(x.license)}</a><div class="muted">${esc(x.allowed_use||"")}</div></td><td class="small">${esc(x.robots||"")}</td><td class="small">${esc(x.personal_data||"")}</td><td class="small">${esc(x.vintage||"")}</td></tr>`).join("")}</tbody></table></div>
+   <section class="blk"><div class="blk-head"><h2>Longfellow's published projects</h2><span class="small muted">${esc(p.source)}</span></div>
+   <div class="tbl"><table class="t"><thead><tr><th>Project</th><th>Town</th><th>Kind</th><th class="r">Size</th></tr></thead><tbody>${p.projects.map(x=>`<tr><td><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a></td><td>${esc(x.town)}</td><td>${esc(x.kind)}</td><td class="r">${x.sqft?x.sqft.toLocaleString()+" sf":"—"}</td></tr>`).join("")}</tbody></table></div></section>
+   ${STATIC?"":`<p class="small muted" style="margin-top:20px"><a href="/inbound">Earlier prototype: inbound lead qualifier</a></p>`}`;
+}
+
+loadLeads().catch(e=>failed("t-leads",e));
+</script>
+</body>
+</html>

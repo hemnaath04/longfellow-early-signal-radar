@@ -1,0 +1,18 @@
+{
+  "source": "longfellowdb.com project posts (public marketing pages), read 2026-11-28. Town and size are as stated in each post; nothing is inferred. Client names and street numbers are deliberately not recorded.",
+  "projects": [
+    {"name": "Dusty Miller on the Bay", "town": "Falmouth", "region": "Cape Cod", "kind": "new custom home", "sqft": 5767, "notes": "Buzzards Bay shore; 35 ft height limit", "url": "https://www.longfellowdb.com/blog/dusty-miller"},
+    {"name": "Open Ocean Exposure", "town": "Falmouth", "region": "Cape Cod", "kind": "teardown and rebuild", "sqft": null, "notes": "932 sf cottage replaced; BRICC award", "url": "https://www.longfellowdb.com/blog/open-ocean-exposure-falmouth"},
+    {"name": "Belvedere Plains", "town": "Falmouth", "region": "Cape Cod", "kind": "custom home", "sqft": null, "notes": "2019 PRISM Silver", "url": "https://www.longfellowdb.com/blog/belvedere-plains"},
+    {"name": "Cotuit Bay Pool House", "town": "Cotuit (Barnstable)", "region": "Cape Cod", "kind": "addition (pool house)", "sqft": 4065, "notes": "4,065 sf existing house on a 2 acre lot; 2024 PRISM Silver", "url": "https://www.longfellowdb.com/blog/cotuit-bay-pool-house"},
+    {"name": "Lighthouse Station", "town": "Woods Hole (Falmouth)", "region": "Cape Cod", "kind": "multi-unit development", "sqft": null, "notes": "5 buildings, 55+ townhomes, 4 affordable rentals", "url": "https://www.longfellowdb.com/blog/lighthouse-station-woods-hole"},
+    {"name": "Falmouth Tides renovation", "town": "Falmouth", "region": "Cape Cod", "kind": "commercial renovation", "sqft": null, "notes": "29-room hotel (a Waterside brand)", "url": "https://www.longfellowdb.com/blog/tides-renovation"},
+    {"name": "Net-positive Wellfleet home", "town": "Wellfleet", "region": "Cape Cod", "kind": "new custom home", "sqft": 2080, "notes": "AE flood zone; 15% lot coverage cap", "url": "https://www.longfellowdb.com/blog/net-positive-welfleet-home"},
+    {"name": "A House of Our Own (HQ)", "town": "Boston (South End)", "region": "Greater Boston", "kind": "condo renovation", "sqft": null, "notes": "1875 seven-unit building; Longfellow's own office", "url": "https://www.longfellowdb.com/blog/a-house-of-our-own"},
+    {"name": "Appleton Brownstone Reno", "town": "Boston (South End)", "region": "Greater Boston", "kind": "whole-house renovation", "sqft": null, "notes": "two condos merged", "url": "https://www.longfellowdb.com/blog/appleton-brownstone-reno"},
+    {"name": "White Mountain Home", "town": "Lincoln NH", "region": "New Hampshire", "kind": "new custom home", "sqft": 4011, "notes": "", "url": "https://www.longfellowdb.com/blog/white-mountain-home"},
+    {"name": "Riverside on the Pemi", "town": "Lincoln NH", "region": "New Hampshire", "kind": "new custom home", "sqft": 3200, "notes": "", "url": "https://www.longfellowdb.com/blog/riverside-on-the-pemi"},
+    {"name": "Timber Lodge, South Peak", "town": "Lincoln NH", "region": "New Hampshire", "kind": "new custom home", "sqft": 4160, "notes": "South Peak Resort (a Waterside brand)", "url": "https://www.longfellowdb.com/blog/timber-lodge-south-peak"},
+    {"name": "Residences at Fireside", "town": "Lincoln NH", "region": "New Hampshire", "kind": "multi-unit development", "sqft": null, "notes": "41 townhomes in 19 buildings", "url": "https://www.longfellowdb.com/blog/fireside"}
+  ]
+}

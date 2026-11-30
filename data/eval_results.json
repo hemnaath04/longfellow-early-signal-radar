@@ -1,0 +1,1275 @@
+{
+ "run_at": "2026-11-28T14:21:51",
+ "n_cases": 35,
+ "label_note": "Labels written by an AI model from the rubric before any approach was run. People and messages are synthetic; house numbers are removed from addresses in this public copy. Treat as a smoke test, not proof.",
+ "arms": [
+  {
+   "arm": "rules only",
+   "routing_acc": "32/35",
+   "tier_acc": "10/22",
+   "hot_recall": "8/13",
+   "false_hot": 1,
+   "invented": null,
+   "errors": 0,
+   "total_cost": 0.0,
+   "cost_per_lead": 0.0,
+   "cost_per_qualified": null,
+   "median_ms": 1
+  },
+  {
+   "arm": "rules + gpt-6-luna",
+   "routing_acc": "33/35",
+   "tier_acc": "15/22",
+   "hot_recall": "11/13",
+   "false_hot": 0,
+   "invented": "0/35",
+   "errors": 0,
+   "total_cost": 0.00859,
+   "cost_per_lead": 0.00024554285714285714,
+   "cost_per_qualified": 0.0007812727272727272,
+   "median_ms": 2979
+  },
+  {
+   "arm": "rules + gpt-6.2-sol",
+   "routing_acc": "33/35",
+   "tier_acc": "16/22",
+   "hot_recall": "11/13",
+   "false_hot": 0,
+   "invented": "0/35",
+   "errors": 0,
+   "total_cost": 0.13467,
+   "cost_per_lead": 0.003847828571428571,
+   "cost_per_qualified": 0.012243090909090908,
+   "median_ms": 2870
+  }
+ ],
+ "misses": [
+  {
+   "id": "L04",
+   "arm": "rules only",
+   "expected": "tier hot",
+   "got": "tier warm"
+  },
+  {
+   "id": "L05",
+   "arm": "rules only",
+   "expected": "tier hot",
+   "got": "tier warm"
+  },
+  {
+   "id": "L08",
+   "arm": "rules only",
+   "expected": "tier hot",
+   "got": "tier warm"
+  },
+  {
+   "id": "L09",
+   "arm": "rules only",
+   "expected": "tier cold",
+   "got": "tier warm"
+  },
+  {
+   "id": "L10",
+   "arm": "rules only",
+   "expected": "tier cold",
+   "got": "tier warm"
+  },
+  {
+   "id": "L11",
+   "arm": "rules only",
+   "expected": "brand longfellow",
+   "got": "brand harbor_lights"
+  },
+  {
+   "id": "L12",
+   "arm": "rules only",
+   "expected": "tier warm",
+   "got": "tier cold"
+  },
+  {
+   "id": "L13",
+   "arm": "rules only",
+   "expected": "tier warm",
+   "got": "tier hot"
+  },
+  {
+   "id": "L14",
+   "arm": "rules only",
+   "expected": "tier warm",
+   "got": "tier cold"
+  },
+  {
+   "id": "L20",
+   "arm": "rules only",
+   "expected": "tier hot",
+   "got": "tier warm"
+  },
+  {
+   "id": "X02",
+   "arm": "rules only",
+   "expected": "brand spam_or_unclear",
+   "got": "brand longfellow"
+  },
+  {
+   "id": "M01",
+   "arm": "rules only",
+   "expected": "brand longfellow",
+   "got": "brand flying_bridge"
+  },
+  {
+   "id": "M02",
+   "arm": "rules only",
+   "expected": "tier warm",
+   "got": "tier cold"
+  },
+  {
+   "id": "L04",
+   "arm": "rules + gpt-6-luna",
+   "expected": "tier hot",
+   "got": "tier warm"
+  },
+  {
+   "id": "L05",
+   "arm": "rules + gpt-6-luna",
+   "expected": "tier hot",
+   "got": "tier warm"
+  },
+  {
+   "id": "L10",
+   "arm": "rules + gpt-6-luna",
+   "expected": "tier cold",
+   "got": "tier warm"
+  },
+  {
+   "id": "L11",
+   "arm": "rules + gpt-6-luna",
+   "expected": "brand longfellow",
+   "got": "brand harbor_lights"
+  },
+  {
+   "id": "L12",
+   "arm": "rules + gpt-6-luna",
+   "expected": "tier warm",
+   "got": "tier cold"
+  },
+  {
+   "id": "L14",
+   "arm": "rules + gpt-6-luna",
+   "expected": "tier warm",
+   "got": "tier cold"
+  },
+  {
+   "id": "S03",
+   "arm": "rules + gpt-6-luna",
+   "expected": "brand south_peak",
+   "got": "brand longfellow"
+  },
+  {
+   "id": "M02",
+   "arm": "rules + gpt-6-luna",
+   "expected": "tier warm",
+   "got": "tier cold"
+  },
+  {
+   "id": "L04",
+   "arm": "rules + gpt-6.2-sol",
+   "expected": "tier hot",
+   "got": "tier warm"
+  },
+  {
+   "id": "L05",
+   "arm": "rules + gpt-6.2-sol",
+   "expected": "tier hot",
+   "got": "tier warm"
+  },
+  {
+   "id": "L11",
+   "arm": "rules + gpt-6.2-sol",
+   "expected": "brand longfellow",
+   "got": "brand harbor_lights"
+  },
+  {
+   "id": "L12",
+   "arm": "rules + gpt-6.2-sol",
+   "expected": "tier warm",
+   "got": "tier cold"
+  },
+  {
+   "id": "L14",
+   "arm": "rules + gpt-6.2-sol",
+   "expected": "tier warm",
+   "got": "tier cold"
+  },
+  {
+   "id": "S03",
+   "arm": "rules + gpt-6.2-sol",
+   "expected": "brand south_peak",
+   "got": "brand longfellow"
+  },
+  {
+   "id": "M02",
+   "arm": "rules + gpt-6.2-sol",
+   "expected": "tier warm",
+   "got": "tier cold"
+  }
+ ],
+ "per_case": {
+  "rules only": [
+   {
+    "id": "L01",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.0,
+    "ms": 4,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L02",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.0,
+    "ms": 2,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L03",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.0,
+    "ms": 1,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L04",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "warm",
+    "cost": 0.0,
+    "ms": 1,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L05",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "warm",
+    "cost": 0.0,
+    "ms": 0,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L06",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.0,
+    "ms": 4,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L07",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.0,
+    "ms": 1,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L08",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "warm",
+    "cost": 0.0,
+    "ms": 0,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L09",
+    "brand_ok": true,
+    "tier_label": "cold",
+    "tier_got": "warm",
+    "cost": 0.0,
+    "ms": 0,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L10",
+    "brand_ok": true,
+    "tier_label": "cold",
+    "tier_got": "warm",
+    "cost": 0.0,
+    "ms": 1,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L11",
+    "brand_ok": false,
+    "tier_label": "cold",
+    "tier_got": null,
+    "cost": 0.0,
+    "ms": 2,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L12",
+    "brand_ok": true,
+    "tier_label": "warm",
+    "tier_got": "cold",
+    "cost": 0.0,
+    "ms": 1,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L13",
+    "brand_ok": true,
+    "tier_label": "warm",
+    "tier_got": "hot",
+    "cost": 0.0,
+    "ms": 1,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L14",
+    "brand_ok": true,
+    "tier_label": "warm",
+    "tier_got": "cold",
+    "cost": 0.0,
+    "ms": 1,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L15",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.0,
+    "ms": 2,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L16",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.0,
+    "ms": 2,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L17",
+    "brand_ok": true,
+    "tier_label": "cold",
+    "tier_got": "cold",
+    "cost": 0.0,
+    "ms": 2,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L18",
+    "brand_ok": true,
+    "tier_label": "cold",
+    "tier_got": "cold",
+    "cost": 0.0,
+    "ms": 1,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L19",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.0,
+    "ms": 3,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L20",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "warm",
+    "cost": 0.0,
+    "ms": 1,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "W01",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.0,
+    "ms": 0,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "W02",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.0,
+    "ms": 0,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "W03",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.0,
+    "ms": 0,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "B01",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.0,
+    "ms": 0,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "B02",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.0,
+    "ms": 0,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "B03",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.0,
+    "ms": 0,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "S01",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.0,
+    "ms": 0,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "S02",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.0,
+    "ms": 0,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "S03",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.0,
+    "ms": 0,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "H01",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.0,
+    "ms": 0,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "H02",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.0,
+    "ms": 0,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "X01",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.0,
+    "ms": 0,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "X02",
+    "brand_ok": false,
+    "tier_label": null,
+    "tier_got": "cold",
+    "cost": 0.0,
+    "ms": 0,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "M01",
+    "brand_ok": false,
+    "tier_label": "hot",
+    "tier_got": null,
+    "cost": 0.0,
+    "ms": 2,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "M02",
+    "brand_ok": true,
+    "tier_label": "warm",
+    "tier_got": "cold",
+    "cost": 0.0,
+    "ms": 0,
+    "invented": false,
+    "llm_error": null
+   }
+  ],
+  "rules + gpt-6-luna": [
+   {
+    "id": "L01",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.000294,
+    "ms": 4537,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L02",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.000274,
+    "ms": 2968,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L03",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.000274,
+    "ms": 3255,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L04",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "warm",
+    "cost": 0.000304,
+    "ms": 3836,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L05",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "warm",
+    "cost": 0.000263,
+    "ms": 3950,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L06",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.000259,
+    "ms": 2866,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L07",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.000296,
+    "ms": 3795,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L08",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.000254,
+    "ms": 3312,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L09",
+    "brand_ok": true,
+    "tier_label": "cold",
+    "tier_got": "cold",
+    "cost": 0.000178,
+    "ms": 3178,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L10",
+    "brand_ok": true,
+    "tier_label": "cold",
+    "tier_got": "warm",
+    "cost": 0.000334,
+    "ms": 4197,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L11",
+    "brand_ok": false,
+    "tier_label": "cold",
+    "tier_got": null,
+    "cost": 0.000368,
+    "ms": 4586,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L12",
+    "brand_ok": true,
+    "tier_label": "warm",
+    "tier_got": "cold",
+    "cost": 0.000215,
+    "ms": 2616,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L13",
+    "brand_ok": true,
+    "tier_label": "warm",
+    "tier_got": "warm",
+    "cost": 0.000265,
+    "ms": 2919,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L14",
+    "brand_ok": true,
+    "tier_label": "warm",
+    "tier_got": "cold",
+    "cost": 0.000252,
+    "ms": 2723,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L15",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.000261,
+    "ms": 2938,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L16",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.00033,
+    "ms": 3648,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L17",
+    "brand_ok": true,
+    "tier_label": "cold",
+    "tier_got": "cold",
+    "cost": 0.000253,
+    "ms": 3329,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L18",
+    "brand_ok": true,
+    "tier_label": "cold",
+    "tier_got": "cold",
+    "cost": 0.000249,
+    "ms": 3299,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L19",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.000356,
+    "ms": 4699,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L20",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.000246,
+    "ms": 3200,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "W01",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.000226,
+    "ms": 2679,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "W02",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.000233,
+    "ms": 3125,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "W03",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.000228,
+    "ms": 2578,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "B01",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.00021,
+    "ms": 2311,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "B02",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.000201,
+    "ms": 2228,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "B03",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.000193,
+    "ms": 2400,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "S01",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.000192,
+    "ms": 2443,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "S02",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.000197,
+    "ms": 2346,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "S03",
+    "brand_ok": false,
+    "tier_label": null,
+    "tier_got": "cold",
+    "cost": 0.000252,
+    "ms": 3111,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "H01",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.000215,
+    "ms": 2914,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "H02",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.000149,
+    "ms": 2095,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "X01",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.000139,
+    "ms": 1415,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "X02",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.000138,
+    "ms": 1492,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "M01",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.000257,
+    "ms": 2979,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "M02",
+    "brand_ok": true,
+    "tier_label": "warm",
+    "tier_got": "cold",
+    "cost": 0.000239,
+    "ms": 3153,
+    "invented": false,
+    "llm_error": null
+   }
+  ],
+  "rules + gpt-6.2-sol": [
+   {
+    "id": "L01",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.00439,
+    "ms": 3214,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L02",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.004156,
+    "ms": 2785,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L03",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.004186,
+    "ms": 3286,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L04",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "warm",
+    "cost": 0.004284,
+    "ms": 3003,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L05",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "warm",
+    "cost": 0.004126,
+    "ms": 3440,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L06",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.004316,
+    "ms": 2972,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L07",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.004572,
+    "ms": 3187,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L08",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.004272,
+    "ms": 2983,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L09",
+    "brand_ok": true,
+    "tier_label": "cold",
+    "tier_got": "cold",
+    "cost": 0.003878,
+    "ms": 2870,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L10",
+    "brand_ok": true,
+    "tier_label": "cold",
+    "tier_got": "cold",
+    "cost": 0.004002,
+    "ms": 2867,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L11",
+    "brand_ok": false,
+    "tier_label": "cold",
+    "tier_got": null,
+    "cost": 0.003976,
+    "ms": 2746,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L12",
+    "brand_ok": true,
+    "tier_label": "warm",
+    "tier_got": "cold",
+    "cost": 0.003632,
+    "ms": 2660,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L13",
+    "brand_ok": true,
+    "tier_label": "warm",
+    "tier_got": "warm",
+    "cost": 0.004366,
+    "ms": 3185,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L14",
+    "brand_ok": true,
+    "tier_label": "warm",
+    "tier_got": "cold",
+    "cost": 0.004248,
+    "ms": 3050,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L15",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.004394,
+    "ms": 2962,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L16",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.004476,
+    "ms": 3069,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L17",
+    "brand_ok": true,
+    "tier_label": "cold",
+    "tier_got": "cold",
+    "cost": 0.003344,
+    "ms": 2868,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L18",
+    "brand_ok": true,
+    "tier_label": "cold",
+    "tier_got": "cold",
+    "cost": 0.00338,
+    "ms": 2507,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L19",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.004394,
+    "ms": 3138,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "L20",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.004374,
+    "ms": 3149,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "W01",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.003558,
+    "ms": 3037,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "W02",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.003636,
+    "ms": 3009,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "W03",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.00316,
+    "ms": 2616,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "B01",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.00335,
+    "ms": 2681,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "B02",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.003362,
+    "ms": 2542,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "B03",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.003548,
+    "ms": 2856,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "S01",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.003396,
+    "ms": 2741,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "S02",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.0033,
+    "ms": 2618,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "S03",
+    "brand_ok": false,
+    "tier_label": null,
+    "tier_got": "cold",
+    "cost": 0.003658,
+    "ms": 3144,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "H01",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.003424,
+    "ms": 2708,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "H02",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.003466,
+    "ms": 2690,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "X01",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.003012,
+    "ms": 2206,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "X02",
+    "brand_ok": true,
+    "tier_label": null,
+    "tier_got": null,
+    "cost": 0.00303,
+    "ms": 2379,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "M01",
+    "brand_ok": true,
+    "tier_label": "hot",
+    "tier_got": "hot",
+    "cost": 0.004396,
+    "ms": 3108,
+    "invented": false,
+    "llm_error": null
+   },
+   {
+    "id": "M02",
+    "brand_ok": true,
+    "tier_label": "warm",
+    "tier_got": "cold",
+    "cost": 0.003612,
+    "ms": 2846,
+    "invented": false,
+    "llm_error": null
+   }
+  ]
+ },
+ "takeaway": ""
+}

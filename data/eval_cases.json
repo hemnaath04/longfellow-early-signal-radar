@@ -1,0 +1,651 @@
+{
+ "rubric": {
+  "brand": "The Waterside business the person is actually asking about, regardless of which site's form they used.",
+  "tier (Longfellow only)": {
+   "hot": "In the service area AND a major project (new home, teardown/rebuild, addition, whole-house renovation) is stated in the message or already filed for that address, AND nothing says it is a small job.",
+   "warm": "In the service area and a major project is plausible, but the person is vague or early (thinking about it, no scope, no timeline) and nothing is on file.",
+   "cold": "Outside the service area, OR a small job (repair, single cosmetic item, deck boards), OR no real project."
+  },
+  "authorship": "Labels, rubric, people and messages were written by Claude on 2026-11-28 before any arm was run, in the same session that wrote the rules and prompt, so this set is circular and small (22 tiered cases). Addresses are real public parcels. Treat it as a smoke test; the real-label eval is the Boston permit eval."
+ },
+ "cases": [
+  {
+   "lead": {
+    "id": "L01",
+    "form": "longfellow",
+    "name": "Dana Whitcomb",
+    "email": "dana.w@example.com",
+    "project_types": [
+     "Teardown",
+     "Custom Home"
+    ],
+    "address": "Manor Way, Osterville, MA",
+    "message": "We bought this house two years ago. It's a 70s Cape and we'd like to tear it down and build something that works for us year round. Hoping to start next fall.",
+    "gclid": "TEST-GCLID-0001"
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "hot",
+    "scenario": "Osterville teardown, stated timeline"
+   }
+  },
+  {
+   "lead": {
+    "id": "L02",
+    "form": "longfellow",
+    "name": "Priya Natarajan",
+    "email": "priya.n@example.com",
+    "project_types": [
+     "Custom Home"
+    ],
+    "address": "Acapesket Road, East Falmouth, MA",
+    "message": "We're planning to replace the house. Already working with an engineer on the conservation side. Looking for an architect and builder.",
+    "gclid": "TEST-GCLID-0002"
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "hot",
+    "scenario": "Raze filed with ConCom, wants architect"
+   }
+  },
+  {
+   "lead": {
+    "id": "L03",
+    "form": "longfellow",
+    "name": "Tom Ferreira",
+    "email": "tferreira@example.com",
+    "project_types": [
+     "Addition"
+    ],
+    "address": "Lakeway, Falmouth, MA",
+    "message": "Adding a family room and a bedroom above it. Permits are in progress.",
+    "gclid": "TEST-GCLID-0003"
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "hot",
+    "scenario": "Addition filed, permits in progress"
+   }
+  },
+  {
+   "lead": {
+    "id": "L04",
+    "form": "longfellow",
+    "name": "Meg Sullivan",
+    "email": "megsullivan@example.com",
+    "project_types": [],
+    "address": "Walker Street, Falmouth, MA",
+    "message": "Hi, can someone call me?",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "hot",
+    "scenario": "Empty message, but raze + new house already filed"
+   }
+  },
+  {
+   "lead": {
+    "id": "L05",
+    "form": "longfellow",
+    "name": "Luis Ortega",
+    "email": "l.ortega@example.com",
+    "project_types": [
+     "Whole House Renovation"
+    ],
+    "address": "Oak Grove Street, Falmouth, MA",
+    "message": "Rebuilding the house, budget is flexible, want design help from the start.",
+    "gclid": "TEST-GCLID-0005"
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "hot",
+    "scenario": "Rebuild filed, flexible budget"
+   }
+  },
+  {
+   "lead": {
+    "id": "L06",
+    "form": "longfellow",
+    "name": "Hannah Cole",
+    "email": "hcole@example.com",
+    "project_types": [
+     "Addition"
+    ],
+    "address": "Emerson Road, Falmouth, MA",
+    "message": "Replacing our old garage with an addition. Would like a quote.",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "hot",
+    "scenario": "Garage-to-addition, filed"
+   }
+  },
+  {
+   "lead": {
+    "id": "L07",
+    "form": "longfellow",
+    "name": "Sam Kowalski",
+    "email": "samk@example.com",
+    "project_types": [
+     "Custom Home"
+    ],
+    "address": "Maravista Avenue, Falmouth, MA",
+    "message": "Tearing down and building new. Want to be in by summer 2028.",
+    "gclid": "TEST-GCLID-0007"
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "hot",
+    "scenario": "Teardown filed, timeline"
+   }
+  },
+  {
+   "lead": {
+    "id": "L08",
+    "form": "longfellow",
+    "name": "Rachel Imbert",
+    "email": "rimbert@example.com",
+    "project_types": [
+     "Addition",
+     "Renovation"
+    ],
+    "address": "Edgewater Drive East, East Falmouth, MA",
+    "message": "Two additions and a porch, plus renovating the rest. Plans are drawn but we don't have a builder.",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "hot",
+    "scenario": "Plans drawn, needs builder"
+   }
+  },
+  {
+   "lead": {
+    "id": "L09",
+    "form": "longfellow",
+    "name": "Kevin Duarte",
+    "email": "kduarte@example.com",
+    "project_types": [
+     "Kitchen"
+    ],
+    "address": "Wild Harbor Road, North Falmouth, MA",
+    "message": "Looking to replace a couple of kitchen cabinet doors that are damaged.",
+    "gclid": "TEST-GCLID-0009"
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "cold",
+    "scenario": "Tiny repair at an address with a rebuild filing (trap for rules)"
+   }
+  },
+  {
+   "lead": {
+    "id": "L10",
+    "form": "longfellow",
+    "name": "Alice Brandt",
+    "email": "abrandt@example.com",
+    "project_types": [
+     "Outdoor Living"
+    ],
+    "address": "Maple Street, Falmouth, MA",
+    "message": "Need a few deck boards replaced before summer.",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "cold",
+    "scenario": "Deck boards only (trap for rules)"
+   }
+  },
+  {
+   "lead": {
+    "id": "L11",
+    "form": "longfellow",
+    "name": "Greg Paulson",
+    "email": "gpaulson@example.com",
+    "project_types": [
+     "Bath"
+    ],
+    "address": "Pine Bank Road, Falmouth, MA",
+    "message": "Leaky shower valve. Do you do small plumbing jobs?",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "cold",
+    "scenario": "Plumbing repair (trap for rules)"
+   }
+  },
+  {
+   "lead": {
+    "id": "L12",
+    "form": "longfellow",
+    "name": "Nora Lindqvist",
+    "email": "nora.l@example.com",
+    "project_types": [
+     "Renovation"
+    ],
+    "address": "Cape Codder Road, Falmouth, MA",
+    "message": "Just curious what a renovation might cost someday. No plans yet.",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "warm",
+    "scenario": "Early, vague, nothing filed"
+   }
+  },
+  {
+   "lead": {
+    "id": "L13",
+    "form": "longfellow",
+    "name": "Ben Okafor",
+    "email": "bokafor@example.com",
+    "project_types": [
+     "Renovation"
+    ],
+    "address": "Madeline Road, East Falmouth, MA",
+    "message": "Thinking about updating the house at some point, would like to learn about your process.",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "warm",
+    "scenario": "Thinking about it, only a dock filing on record"
+   }
+  },
+  {
+   "lead": {
+    "id": "L14",
+    "form": "longfellow",
+    "name": "Julia Marsh",
+    "email": "jmarsh@example.com",
+    "project_types": [
+     "Custom Home"
+    ],
+    "address": "Siders Lane, Falmouth, MA",
+    "message": "We might build new here eventually.",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "warm",
+    "scenario": "Maybe new build, vague"
+   }
+  },
+  {
+   "lead": {
+    "id": "L15",
+    "form": "longfellow",
+    "name": "Owen Fitch",
+    "email": "ofitch@example.com",
+    "project_types": [
+     "Addition"
+    ],
+    "address": "Coatuit Road, North Falmouth, MA",
+    "message": "Planning an addition, already filed with conservation. Want to start in spring.",
+    "gclid": "TEST-GCLID-0015"
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "hot",
+    "scenario": "Addition filed, spring start"
+   }
+  },
+  {
+   "lead": {
+    "id": "L16",
+    "form": "longfellow",
+    "name": "Clara Jensen",
+    "email": "cjensen@example.com",
+    "project_types": [
+     "Whole House Renovation"
+    ],
+    "address": "Falmouth Heights Road, Falmouth, MA",
+    "message": "Garage addition and then a full interior renovation next year.",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "hot",
+    "scenario": "Garage addition filed + full reno"
+   }
+  },
+  {
+   "lead": {
+    "id": "L17",
+    "form": "longfellow",
+    "name": "Mark Delaney",
+    "email": "mdelaney@example.com",
+    "project_types": [
+     "Custom Home"
+    ],
+    "address": "Salisbury Street, Worcester, MA",
+    "message": "Want to build a new custom home on our lot.",
+    "gclid": "TEST-GCLID-0017"
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "cold",
+    "scenario": "Major project, outside service area"
+   }
+  },
+  {
+   "lead": {
+    "id": "L18",
+    "form": "longfellow",
+    "name": "Fiona Grant",
+    "email": "fgrant@example.com",
+    "project_types": [
+     "Addition"
+    ],
+    "address": "Court Street, Springfield, MA",
+    "message": "Second story addition, ready to go.",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "cold",
+    "scenario": "Ready project, outside service area"
+   }
+  },
+  {
+   "lead": {
+    "id": "L19",
+    "form": "longfellow",
+    "name": "Isaac Moreau",
+    "email": "imoreau@example.com",
+    "project_types": [
+     "Custom Home"
+    ],
+    "address": "Dartmouth Avenue, Falmouth, MA",
+    "message": "Rebuilding after we bought the place. Hoping to get design going this winter.",
+    "gclid": "TEST-GCLID-0019"
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "hot",
+    "scenario": "Rebuild filed, winter design start"
+   }
+  },
+  {
+   "lead": {
+    "id": "L20",
+    "form": "longfellow",
+    "name": "Tessa Huang",
+    "email": "thuang@example.com",
+    "project_types": [
+     "Renovation"
+    ],
+    "address": "Childs River Road, East Falmouth, MA",
+    "message": "Kitchen and two baths, maybe opening up the first floor. Budget around $400k.",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "hot",
+    "scenario": "Major reno with stated budget, nothing filed"
+   }
+  },
+  {
+   "lead": {
+    "id": "W01",
+    "form": "longfellow",
+    "name": "Ella Park",
+    "email": "epark@example.com",
+    "project_types": [],
+    "address": "",
+    "message": "We're getting married in September 2027 and want an outdoor ceremony for about 180 guests. Is the date open?",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "harbor_lights",
+    "tier": null,
+    "scenario": "Wedding inquiry on the Longfellow form"
+   }
+  },
+  {
+   "lead": {
+    "id": "W02",
+    "form": "harbor_lights",
+    "name": "Marcus Lee",
+    "email": "mlee@example.com",
+    "project_types": [],
+    "address": "",
+    "message": "Company golf outing and dinner for 60 people next June.",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "harbor_lights",
+    "tier": null,
+    "scenario": "Corporate outing"
+   }
+  },
+  {
+   "lead": {
+    "id": "W03",
+    "form": "harbor_lights",
+    "name": "Sofia Russo",
+    "email": "srusso@example.com",
+    "project_types": [],
+    "address": "",
+    "message": "Rehearsal dinner for 40 the night before our wedding, plus a block of rooms nearby?",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "harbor_lights",
+    "tier": null,
+    "scenario": "Rehearsal dinner (mentions rooms)"
+   }
+  },
+  {
+   "lead": {
+    "id": "B01",
+    "form": "longfellow",
+    "name": "Derek Shaw",
+    "email": "dshaw@example.com",
+    "project_types": [],
+    "address": "",
+    "message": "Is the Invincible 38 from the boat show list still available? Interested in delivery to Falmouth.",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "flying_bridge",
+    "tier": null,
+    "scenario": "Boat purchase on the Longfellow form"
+   }
+  },
+  {
+   "lead": {
+    "id": "B02",
+    "form": "flying_bridge",
+    "name": "Amy Chen",
+    "email": "achen@example.com",
+    "project_types": [],
+    "address": "",
+    "message": "Looking for a seasonal slip for a 26 ft center console.",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "flying_bridge",
+    "tier": null,
+    "scenario": "Slip rental"
+   }
+  },
+  {
+   "lead": {
+    "id": "B03",
+    "form": "flying_bridge",
+    "name": "Will Turner",
+    "email": "wturner@example.com",
+    "project_types": [],
+    "address": "",
+    "message": "How does the boat club membership work in Sanibel?",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "flying_bridge",
+    "tier": null,
+    "scenario": "Boat club"
+   }
+  },
+  {
+   "lead": {
+    "id": "S01",
+    "form": "harbor_lights",
+    "name": "Laura Kim",
+    "email": "lkim@example.com",
+    "project_types": [],
+    "address": "",
+    "message": "Are there any homesites left on Alpine Drive near Loon? We ski there every weekend.",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "south_peak",
+    "tier": null,
+    "scenario": "Ski homesite on the wrong form"
+   }
+  },
+  {
+   "lead": {
+    "id": "S02",
+    "form": "south_peak",
+    "name": "Rob Jacobs",
+    "email": "rjacobs@example.com",
+    "project_types": [],
+    "address": "",
+    "message": "Interested in a townhome for weekends, what's the price range?",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "south_peak",
+    "tier": null,
+    "scenario": "Townhome price"
+   }
+  },
+  {
+   "lead": {
+    "id": "S03",
+    "form": "south_peak",
+    "name": "Grace Nolan",
+    "email": "gnolan@example.com",
+    "project_types": [],
+    "address": "",
+    "message": "If we buy a lot, can you also design and build the house for us?",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "south_peak",
+    "tier": null,
+    "scenario": "Lot purchase + build (cross-sell)"
+   }
+  },
+  {
+   "lead": {
+    "id": "H01",
+    "form": "longfellow",
+    "name": "Paul Martin",
+    "email": "pmartin@example.com",
+    "project_types": [],
+    "address": "",
+    "message": "Do you have an ocean view room for two nights over July 4th weekend?",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "falmouth_tides",
+    "tier": null,
+    "scenario": "Hotel room on the Longfellow form"
+   }
+  },
+  {
+   "lead": {
+    "id": "H02",
+    "form": "falmouth_tides",
+    "name": "Jen Rao",
+    "email": "jrao@example.com",
+    "project_types": [],
+    "address": "",
+    "message": "Need 8 rooms for a family reunion in August.",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "falmouth_tides",
+    "tier": null,
+    "scenario": "Group room block"
+   }
+  },
+  {
+   "lead": {
+    "id": "X01",
+    "form": "longfellow",
+    "name": "Rank Pro",
+    "email": "seo@example.com",
+    "project_types": [],
+    "address": "",
+    "message": "We offer SEO services to rank your website #1 on Google. Guaranteed backlinks.",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "spam_or_unclear",
+    "tier": null,
+    "scenario": "SEO spam"
+   }
+  },
+  {
+   "lead": {
+    "id": "X02",
+    "form": "longfellow",
+    "name": "J",
+    "email": "j@example.com",
+    "project_types": [],
+    "address": "",
+    "message": "asdf",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "spam_or_unclear",
+    "tier": null,
+    "scenario": "Junk"
+   }
+  },
+  {
+   "lead": {
+    "id": "M01",
+    "form": "flying_bridge",
+    "name": "Chris Avery",
+    "email": "cavery@example.com",
+    "project_types": [],
+    "address": "Captains Lane, East Falmouth, MA",
+    "message": "Our house is near your marina and we want to add on to it so the kids have room. Who should I talk to?",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "hot",
+    "scenario": "Addition inquiry on the marina form, addition filed"
+   }
+  },
+  {
+   "lead": {
+    "id": "M02",
+    "form": "longfellow",
+    "name": "Diane Ross",
+    "email": "dross@example.com",
+    "project_types": [
+     "Custom Home"
+    ],
+    "address": "",
+    "message": "We want to build a ski house in Lincoln NH, do you build up there?",
+    "gclid": ""
+   },
+   "label": {
+    "brand": "longfellow",
+    "tier": "warm",
+    "scenario": "Build in Lincoln NH, no address yet"
+   }
+  }
+ ],
+ "note": "SYNTHETIC TEST DATA. Every name, email, phone, message and click id is invented. Addresses were real public parcels when the eval ran; in this public copy the house numbers are removed, so no case points at a real home. Labels were written by an AI model from the rubric above before any approach was run: treat this eval as a smoke test."
+}
