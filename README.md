@@ -62,6 +62,17 @@ All **20,069** Falmouth residential parcels were scored on their **FY2022** asse
 
 For teardowns and new homes only, the top 10% held **16 of 36** (4.4×). Computed by code, no model. The top 10% is 2,007 homes, and only about 2% of them filed, so this is a signal for where to look, not a list of clients.
 
+### Does the filing triage agree with a person? (50 Falmouth filings)
+
+I labeled 50 filings myself (fixed-seed sample across the three code buckets: 20 the word lists call big, 15 unclear, 15 noise) as big project, small project or not building. The labeling screen shows only the filing text, not what code or the model decided. Scored on big project vs everything else:
+
+| Approach | Agrees with me | Big projects caught | False alarms |
+|---|---|---|---|
+| Word lists only (code) | 47 / 50 | 19 of 21 | 1 |
+| `gpt-6-luna` reading each filing ("strong" fit = big) | 47 / 50 | 18 of 21 | **0** |
+
+They tie on agreement but fail differently. The word lists catch more big jobs and raise one false alarm (a porch and deck addition I'd call small). The model never raised a false alarm but was more cautious: it missed two filings that add living space without the usual words ("construct two dormers", "demolish the garage and construct an addition in its place") and one house teardown that didn't mention a rebuild. That matches how the radar is built: the word lists decide the clear cases for free, and the model only reads what they can't settle. Fifty filings is a small sample, so read this as a sanity check, not a precision estimate.
+
 ### Can you trust what the agent writes?
 
 **129** research briefs were written, one per lead, and **0** contained a number that the records the agent pulled did not contain. Each brief costs about $0.0003 and takes about 4 seconds.
@@ -119,7 +130,7 @@ Models: OpenAI `gpt-6-luna` and `gpt-6.2-sol` ([pricing](https://developers.open
 ## Limits
 
 - It's a prototype: no lead has been worked by a sales team, so nothing here is tied to meetings, contracts or revenue yet.
-- The Falmouth triage has not been checked against a person yet: a 50-filing labeling screen is built (Quality tab), with 0 of 50 labeled.
+- The Falmouth triage has been checked against one person (me) on 50 filings, not against a sales team's idea of a good lead.
 - Declared permit costs are self-reported and often low. The eval sample is balanced; real prevalence is 8% (1,198 of 14,462 permits), so precision in real use would be lower.
 - Falmouth assessor data in MassGIS is FY2022. 11 leads are not on the map because the geocoder matched a different street.
 - A filing means a project is planned, not that the owner is looking for a builder.
